@@ -8,8 +8,15 @@
 
   programs.zapfast = {
     enable = true;
+    package = inputs.zapfast.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {    
+      nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ pkgs.pkg-config ];
+      buildInputs = (old.buildInputs or []) ++ [
+        pkgs.openssl
+        pkgs.sqlcipher
+      ]; 
+    });
     settings = {
-      check_for_updates = false;
+      check_for_updates = true;
     };
   };
 

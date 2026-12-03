@@ -18,7 +18,6 @@
         "dev.vencord.Vesktop"
         "io.mrarm.mcpelauncher"
         "net.lutris.Lutris"
-        "org.telegram.desktop"
         "org.vinegarhq.Sober"
       ];
       update.onActivation = true;

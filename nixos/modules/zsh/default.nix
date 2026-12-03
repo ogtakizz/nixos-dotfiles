@@ -51,6 +51,7 @@
 		  nixpkgs = "nvim /home/garcia/mysystem/nixos/modules/packages/default.nix";
       homepkgs = "nvim /home/garcia/mysystem/nixos/modules/home-manager/pkgs.nix";
       v = "nvim";
+      gdl = "gallery-dl";
     };
    };
 }

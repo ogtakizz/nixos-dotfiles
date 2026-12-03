@@ -29,5 +29,6 @@
   gobject-introspection
   easyeffects
   ffmpeg
+  sbctl
   ];
 }
