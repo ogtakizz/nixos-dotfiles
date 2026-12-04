@@ -5,22 +5,20 @@
     efi.canTouchEfiVariables = true;
    
     systemd-boot = {
+      enable = false;
+    };
+
+    limine = {
       enable = true;
-    
-    windows = {
-     "windows" = 
-         let
-           boot-drive = "HD0a0a1";
-         in
-         {
-           title = "Windows";
-           efiDeviceHandle = boot-drive;
-           sortKey = "y_windows";
-         };
-      };
-      
-      edk2-uefi-shell.enable = true;
-      edk2-uefi-shell.sortKey = "z_edk2";
+      maxGenerations = 3;
+      efiInstallAsRemovable = true;
+      secureBoot.enable = true;
+
+      extraEntries = ''
+        /Windows
+          protocol: efi
+          path: uuid(9ba53852-af7f-4282-bba4-ad3b76fbb689):/EFI/Microsoft/Boot/bootmgfw.efi
+      '';
     };
   };
 

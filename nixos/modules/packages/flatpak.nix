@@ -12,7 +12,6 @@
         }
       ];
       packages = [
-        "com.heroicgameslauncher.hgl"
         "com.parsecgaming.parsec"
         "com.steamgriddb.steam-rom-manager"
         "dev.vencord.Vesktop"

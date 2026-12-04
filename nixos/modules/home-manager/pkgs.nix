@@ -39,6 +39,7 @@
     lsfg-vk-ui
     vulkan-tools
     mangohud
+    heroic
 # --- Cli ---
     tree
     pipes-rs

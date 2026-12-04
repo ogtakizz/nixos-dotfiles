@@ -18,6 +18,7 @@
       ./modules/droidcam
       ./modules/waydroid
       ./modules/nix-ld
+      ./modules/easy-anti-cheat
     ];
 
   system.stateVersion = "25.11";

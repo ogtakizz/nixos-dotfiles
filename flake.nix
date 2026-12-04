@@ -54,13 +54,9 @@
       url = "github:crmne/zapfast";
       inputs.nixpkgs.follows = "nixpkgs"; 
     };
-    lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.2.0";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
-    outputs = { self, nixpkgs, home-manager, dms, nix-flatpak, nixpkgs-stable, aerothemeplasma-nix, quickshell, zen-browser, zapfast, lanzaboote, ... }@inputs:
+    outputs = { self, nixpkgs, home-manager, dms, nix-flatpak, nixpkgs-stable, aerothemeplasma-nix, quickshell, zen-browser, zapfast, ... }@inputs:
     let
       system = "x86_64-linux";
       lib = nixpkgs.lib;
@@ -81,7 +77,6 @@
           };
       modules = [
           ./nixos/configuration.nix
-          lanzaboote.nixosModules.lanzaboote
           home-manager.nixosModules.home-manager {
             home-manager = {
               extraSpecialArgs = { inherit system inputs; };
