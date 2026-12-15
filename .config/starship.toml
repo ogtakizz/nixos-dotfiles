@@ -1,0 +1,48 @@
+add_newline = false
+palette = "matugen"
+
+format = """
+$username\
+$hostname\
+[\ue0b0](fg:surface_high bg:primary_container)\
+$directory\
+[\ue0b0](fg:primary_container) \
+$git_branch\
+$git_status\
+$line_break\
+$character"""
+
+[username]
+show_always = true
+format = "[ $user]($style)"
+style_user = "bg:surface_high fg:text"
+
+[hostname]
+ssh_only = false
+format = "[@$hostname ]($style)"
+style = "bg:surface_high fg:text"
+
+[directory]
+format = "[ $path ]($style)"
+style = "bg:primary_container fg:on_primary_container"
+truncation_length = 3
+
+[git_branch]
+format = "[ $branch]($style)"
+style = "fg:text"
+
+[git_status]
+format = "[$all_status$ahead_behind]($style)"
+style = "fg:primary_container"
+
+[character]
+success_symbol = "[❯](bold primary)"
+error_symbol = "[❯](bold error)"
+
+[palettes.matugen]
+surface_high = "#3a3a3a"
+text = "#e0e0e0"
+primary = "#fda498"
+primary_container = "#8b2f2f"
+on_primary_container = "#ffdad6"
+error = "#ff7472"

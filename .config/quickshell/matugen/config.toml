@@ -1,0 +1,46 @@
+[config]
+version_check = false
+
+[config.custom_colors]
+red     = { color = "#ff5555", blend = true }
+green   = { color = "#50fa7b", blend = true }
+yellow  = { color = "#f1fa8c", blend = true }
+blue    = { color = "#6caeff", blend = true }
+magenta = { color = "#ff79c6", blend = true }
+cyan    = { color = "#8be9fd", blend = true }
+
+[templates.luciole]
+input_path = '~/.config/quickshell/matugen/templates/luciole-colors.toml'
+output_path = '~/.config/luciole/colors.toml'
+
+[templates.kitty]
+input_path = '~/.config/quickshell/matugen/templates/kitty-colors.toml'
+output_path = '~/.config/kitty/matugen-colors.conf'
+post_hook = 'pkill -USR1 -x kitty || true'
+
+[templates.starship]
+input_path = '~/.config/quickshell/matugen/templates/starship.toml'
+output_path = '~/.config/starship.toml'
+
+[templates.spotifast]
+input_path = '~/.config/quickshell/matugen/templates/spotifast.json'
+output_path = '~/.config/spotifast/themes/matugen-colors.json'
+post_hook = 'spotifast reload-themes'
+
+[templates.hyprland]
+input_path = '~/.config/quickshell/matugen/templates/hyprland-colors.lua'
+output_path = '~/.config/hypr/colors.lua'
+post_hook = 'hyprctl reload > /dev/null 2>&1 || true'
+
+[templates.prismlauncher]
+input_path = '~/.config/quickshell/matugen/templates/prismlauncher.json'
+output_path ='~/.local/share/PrismLauncher/themes/matugen/theme.json'
+
+[templates.nvchad]
+input_path = '~/.config/quickshell/matugen/templates/nvchad.lua'
+output_path = '~/.config/nvim/lua/themes/matugen.lua'
+post_hook = 'nvim-reload-theme'
+
+[templates.astronvim]
+input_path = '~/.config/quickshell/matugen/templates/nvim-base16.lua'
+output_path = '~/.cache/matugen/nvim-base16.lua'

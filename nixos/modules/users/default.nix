@@ -18,6 +18,7 @@
        "ydotool"
     ];
   };
+  hardware.uinput.enable = true;
 
   security.pam.loginLimits = [
    { domain = "garcia"; type = "soft"; item = "rtprio"; value = "99"; }

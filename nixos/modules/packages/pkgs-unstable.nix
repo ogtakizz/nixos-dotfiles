@@ -1,10 +1,11 @@
 { inputs, pkgs, ... }:
 
 {
+  #nixpkgs.overlays = [ (import ./wl-clicker-overlay.nix) ];
+
   environment.systemPackages = with pkgs; [
   rbw
   libmtp
-  nautilus
   mesa
   mesa-demos
   awww
@@ -30,5 +31,7 @@
   easyeffects
   ffmpeg
   sbctl
+  wl-clicker
+  luciole
   ];
 }

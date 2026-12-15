@@ -6,7 +6,6 @@
     kdePackages.okular
     kdePackages.kio-extras
     kdePackages.kdenlive
-    gnome-software
     ntfs3g
     edk2-uefi-shell
     unrar

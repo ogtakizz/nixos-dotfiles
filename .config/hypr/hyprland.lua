@@ -22,16 +22,17 @@ hl.monitor({
 ----------------
 
 Terminal = "kitty"
-FileManager = "thunar"
+FileManager = "luciole"
 Browser = "zen-beta"
 local gsr = os.getenv("HOME") .. "/mysystem/scripts/start-gsr.sh"
+local colors = require("colors")
 
 -----------------
 --- AUTOSTART ---
 -----------------
 
 hl.on("hyprland.start", function()
-  hl.exec_cmd("dms run --session &")
+  hl.exec_cmd("quickshell -p ~/mysystem/.config/quickshell")
   hl.exec_cmd("easyeffects &")
   hl.exec_cmd("awww-daemon &")
   hl.exec_cmd(gsr)
@@ -60,14 +61,14 @@ hl.env("LC_ALL", "pt_BR.UTF-8")
 
 hl.config({
   general = {
-    gaps_in = 3,
-    gaps_out = 7,
+    gaps_in = 0,
+    gaps_out = 5,
     
-    border_size = 0,
+    border_size = 1,
 
     col = {
-      active_border = { colors = {"rgba(33ccffee)", "rgba(00ff99ee)"}, angle = 45},
-      inactive_border = "rgba(595959aa)",
+      active_border = { colors = {  colors.primary, colors.secondary  }, angle = 45},
+      inactive_border = colors.outline_variant,
     },
 
     resize_on_border = false,
@@ -78,8 +79,8 @@ hl.config({
   },
 
   decoration = {
-    rounding = 8,
-    rounding_power = 2,
+    rounding = 0,
+    rounding_power = 1,
 
     active_opacity = 1.0,
     inactive_opacity = 0.9,
@@ -88,7 +89,7 @@ hl.config({
       enabled = true,
       range = 4,
       render_power = 3,
-      color = 0xee1a1a1a,
+      color = colors.shadow,
     },
 
     blur = {

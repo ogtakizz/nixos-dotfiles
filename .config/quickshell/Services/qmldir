@@ -1,0 +1,14 @@
+module Services
+singleton Theme 1.0 Theme.qml
+singleton Time 1.0 Time.qml
+singleton WallpaperService 1.0 WallpaperService.qml
+singleton MenuService 1.0 MenuService.qml
+singleton AppUsage 1.0 AppUsage.qml
+singleton PopupCoordinator 1.0 PopupCoordinator.qml
+singleton ClipboardStore 1.0 ClipboardStore.qml
+singleton WeatherService 1.0 WeatherService.qml
+singleton NotificationService 1.0 NotificationService.qml
+singleton SystemControlService 1.0 SystemControlService.qml
+singleton PowerActions 1.0 PowerActions.qml
+singleton AudioDeviceService 1.0 AudioDeviceService.qml
+singleton SystemStats 1.0 SystemStats.qml

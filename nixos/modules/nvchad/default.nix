@@ -12,12 +12,29 @@
       local M = {}
 
       M.base46 = {
-        theme = "obsidian-ember",
+        theme = "matugen",
         transparency = true,
       }
 
       return M
     '';
+    extraConfig = ''
+      local theme_path = vim.fn.expand("~/.cache/matugen/nvchad.lua")
+      local w = vim.uv.new_fs_event()
+
+      local function reload_matugen()
+        package.loaded["themes.matugen"] = nil
+        require("nvconfi").base46.theme = "matugen"
+        require("base46").load_all_highlights()
+      end 
+      
+      if w and vim.uv.fs_stat(theme_path) then
+        w:start(theme_path, {}, vim.schedule_wrap(function()
+          reload_matugen()
+        end))
+      end
+    '';
+
     extraPackages = with pkgs; [
       bash-language-server
       docker-compose-language-service

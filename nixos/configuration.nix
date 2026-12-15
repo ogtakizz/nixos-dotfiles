@@ -19,6 +19,7 @@
       ./modules/waydroid
       ./modules/nix-ld
       ./modules/easy-anti-cheat
+      ./modules/AstroNvim
     ];
 
   system.stateVersion = "25.11";
