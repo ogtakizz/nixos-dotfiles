@@ -72,9 +72,24 @@ Scope {
 
       SystemTrayRow {
         id: systemTrayRow
-        anchors.right: systemWidget.left
+        anchors.right: batteryLoader.visible ? batteryLoader.left : systemWidget.left
         anchors.rightMargin: systemTrayRow.visible ? 8 : 0
         anchors.verticalCenter: parent.verticalCenter
+      }
+
+      Loader {
+        id: batteryLoader
+        active: Hardware.isLaptop
+        visible: active && status === Loader.Ready
+        anchors.right: systemWidget.left
+        anchors.rightMargin: visible ? 8 : 0
+        anchors.verticalCenter: parent.verticalCenter
+        sourceComponent: BatteryPill {
+          hubScreen: modelData
+        }
+        Component.onCompleted: console.log("BL init active="+active+" status="+status+" visible="+visible+" isLaptop="+Hardware.isLaptop+" itemW="+(item?item.width:null)+" itemVis="+(item?item.visible:null))
+        onVisibleChanged: console.log("BL vis="+visible+" status="+status+" item="+item+" itemVis="+(item?item.visible:null)+" itemW="+(item?item.width:null)+" itemH="+(item?item.height:null)+" itemX="+(item?item.x:null))
+        onStatusChanged: console.log("BL status="+status+" active="+active+" item="+item)
       }
 
       SystemWidget {

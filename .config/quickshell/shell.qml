@@ -1,7 +1,9 @@
 //@ pragma UseQApplication
 
 import Quickshell
+import QtQuick
 import "Modules"
+import "Services"
 
 Scope {
   WallpaperBackground{}
@@ -11,6 +13,12 @@ Scope {
   CenteredMenuPopup{}
   ClipboardPopup{}
   PowerMenuPopup{}
+  Loader {
+    active: BatteryService.popupOpen && Hardware.isLaptop
+    sourceComponent: Component {
+      BatteryPopup {}
+    }
+  }
   CenterHub{}
   NotificationToasts{}
 }

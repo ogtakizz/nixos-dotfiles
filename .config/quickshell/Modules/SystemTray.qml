@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Networking
-import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 import QtQuick
 import QtQuick.Controls
@@ -38,7 +37,7 @@ PanelWindow {
     property var audioSink: Pipewire.defaultAudioSink
 
     readonly property bool networkApiAvailable: Networking.backend !== NetworkBackendType.None
-    readonly property bool bluetoothApiAvailable: Bluetooth.defaultAdapter !== null
+    readonly property bool bluetoothApiAvailable: BluetoothService.apiAvailable
     readonly property bool audioApiAvailable: Pipewire.ready && audioSink !== null && audioSink.audio !== null
 
     function closeTray() {
@@ -126,8 +125,7 @@ PanelWindow {
             trayCard.forceActiveFocus();
             if (!networkApiAvailable)
                 SystemControlService.refreshFallbackNetworks();
-            if (!bluetoothApiAvailable)
-                SystemControlService.refreshFallbackBluetooth();
+            BluetoothService.refresh();
             if (!audioApiAvailable)
                 SystemControlService.refreshFallbackVolume();
         } else {
@@ -143,10 +141,10 @@ PanelWindow {
     }
 
     Timer {
-        interval: 15000
+        interval: 5000
         repeat: true
-        running: trayWindow.visible && !trayWindow.bluetoothApiAvailable
-        onTriggered: SystemControlService.refreshFallbackBluetooth()
+        running: trayWindow.visible
+        onTriggered: BluetoothService.refresh()
     }
 
     MouseArea {
@@ -503,8 +501,9 @@ PanelWindow {
             }
 
             Rectangle {
+                id: networkCard
                 Layout.fillWidth: true
-                Layout.preferredHeight: networkExpanded ? 226 : 56
+                Layout.preferredHeight: 56 + (networkExpanded ? (networkBody.implicitHeight + 6) : 0)
                 radius: 0
                 color: Theme.withOpacity(Theme.surfaceContainer, 0.9)
                 border.color: Theme.outline
@@ -629,9 +628,9 @@ PanelWindow {
                     }
 
                     ColumnLayout {
+                        id: networkBody
                         visible: networkExpanded
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
                         spacing: 5
 
                         RowLayout {
@@ -684,19 +683,12 @@ PanelWindow {
                             }
                         }
 
-                        Flickable {
+                        ExpandableList {
                             id: networkScroll
                             Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            clip: true
-                            contentWidth: width
-                            contentHeight: networkContent.implicitHeight
-                            boundsBehavior: Flickable.StopAtBounds
-
-                            ColumnLayout {
-                                id: networkContent
-                                width: networkScroll.width
-                                spacing: 3
+                            maxVisibleItems: 10
+                            itemHeight: 32
+                            itemSpacing: 3
 
                                 Repeater {
                                     model: Networking.devices
@@ -704,7 +696,7 @@ PanelWindow {
                                     delegate: ColumnLayout {
                                         required property var modelData
                                         Layout.fillWidth: true
-                                        spacing: 3
+                                        spacing: visible ? 3 : 0
                                         visible: networkApiAvailable
                                             && networkView === "wifi"
                                             && modelData.type === DeviceType.Wifi
@@ -1011,16 +1003,15 @@ PanelWindow {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 8
                                 }
-                            }
-                        }
+                                                    }
                     }
                 }
             }
 
             Rectangle {
+                id: bluetoothCard
                 Layout.fillWidth: true
-                Layout.preferredHeight: bluetoothExpanded ? 150 : 56
-                Layout.minimumHeight: bluetoothExpanded ? 120 : 56
+                Layout.preferredHeight: 56 + (bluetoothExpanded ? (bluetoothBody.implicitHeight + 6) : 0)
                 radius: 0
                 color: Theme.withOpacity(Theme.surfaceContainer, 0.9)
                 border.color: Theme.outline
@@ -1064,12 +1055,7 @@ PanelWindow {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    if (trayWindow.bluetoothApiAvailable)
-                                        Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled;
-                                    else
-                                        SystemControlService.setFallbackBluetoothPowered(
-                                            !SystemControlService.fallbackBluetoothPowered
-                                        );
+                                    BluetoothService.setPowered(!BluetoothService.powered);
                                 }
                             }
                         }
@@ -1128,15 +1114,7 @@ PanelWindow {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 enabled: bluetoothEnabled
-                                onClicked: {
-                                    if (trayWindow.bluetoothApiAvailable)
-                                        Bluetooth.defaultAdapter.discovering =
-                                            !Bluetooth.defaultAdapter.discovering;
-                                    else
-                                        SystemControlService.setFallbackBluetoothScanning(
-                                            !SystemControlService.fallbackBluetoothScanning
-                                        );
-                                }
+                                onClicked: BluetoothService.toggleScan()
                             }
                         }
 
@@ -1165,32 +1143,27 @@ PanelWindow {
                         }
                     }
 
-                    Flickable {
-                        id: bluetoothScroll
+                    ColumnLayout {
+                        id: bluetoothBody
                         visible: bluetoothExpanded
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
-                        contentWidth: width
-                        contentHeight: bluetoothContent.implicitHeight
-                        boundsBehavior: Flickable.StopAtBounds
+                        spacing: 5
 
-                        ColumnLayout {
-                            id: bluetoothContent
-                            width: bluetoothScroll.width
-                            spacing: 3
+                        ExpandableList {
+                            id: bluetoothScroll
+                            Layout.fillWidth: true
+                            maxVisibleItems: 10
+                            itemHeight: 30
+                            itemSpacing: 3
 
                             Repeater {
-                                model: bluetoothApiAvailable
-                                    ? Bluetooth.defaultAdapter.devices
-                                    : SystemControlService.fallbackBluetoothDevices
+                                model: BluetoothService.devices
 
                                 delegate: Rectangle {
                                     required property var modelData
                                     Layout.fillWidth: true
-                                    Layout.preferredHeight: 30
+                                    Layout.preferredHeight: visible ? 30 : 0
                                     visible: bluetoothEnabled
-                                        && (modelData.paired || bluetoothScanning)
                                     radius: 0
                                     color: Theme.withOpacity(
                                         bluetoothDeviceMouse.containsMouse
@@ -1239,27 +1212,13 @@ PanelWindow {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            if (trayWindow.bluetoothApiAvailable) {
-                                                if (modelData.connected)
-                                                    modelData.disconnect();
-                                                else if (modelData.paired)
-                                                    modelData.connect();
-                                                else
-                                                    modelData.pair();
-                                            } else {
-                                                SystemControlService.connectFallbackBluetooth(
-                                                    modelData.address,
-                                                    modelData.paired
-                                                );
-                                            }
-                                        }
+                                        onClicked: BluetoothService.connectDevice(modelData)
                                     }
 
                                     Connections {
                                         target: trayWindow.bluetoothApiAvailable ? modelData : null
                                         function onPairedChanged() {
-                                            if (modelData.paired)
+                                            if (modelData.paired && !modelData.connected)
                                                 modelData.connect();
                                         }
                                     }
@@ -1267,14 +1226,11 @@ PanelWindow {
                             }
 
                             Text {
-                                visible: bluetoothEnabled
-                                    && (bluetoothApiAvailable
-                                        ? Bluetooth.defaultAdapter.devices.values.length === 0
-                                        : SystemControlService.fallbackBluetoothDevices.length === 0)
+                                visible: bluetoothEnabled && BluetoothService.deviceCount === 0
                                 Layout.fillWidth: true
                                 text: bluetoothScanning
                                     ? "Searching for nearby devices…"
-                                    : "No paired devices. Start a scan to find devices."
+                                    : "No devices found. Start a scan."
                                 color: Theme.fgMuted
                                 horizontalAlignment: Text.AlignHCenter
                                 font.family: Theme.fontFamily
@@ -1282,16 +1238,15 @@ PanelWindow {
                             }
 
                             Text {
-                                visible: !bluetoothApiAvailable
-                                    && SystemControlService.bluetoothError !== ""
+                                visible: BluetoothService.error !== ""
                                 Layout.fillWidth: true
-                                text: SystemControlService.bluetoothError
+                                text: BluetoothService.error
                                 color: Theme.error
                                 elide: Text.ElideRight
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 8
                             }
-                        }
+                                                }
                     }
                 }
             }
@@ -1508,10 +1463,8 @@ PanelWindow {
 
     readonly property bool wifiEnabled: networkApiAvailable
         ? Networking.wifiEnabled : SystemControlService.fallbackWifiEnabled
-    readonly property bool bluetoothEnabled: bluetoothApiAvailable
-        ? Bluetooth.defaultAdapter.enabled : SystemControlService.fallbackBluetoothPowered
-    readonly property bool bluetoothScanning: bluetoothApiAvailable
-        ? Bluetooth.defaultAdapter.discovering : SystemControlService.fallbackBluetoothScanning
+    readonly property bool bluetoothEnabled: BluetoothService.powered
+    readonly property bool bluetoothScanning: BluetoothService.scanning
 
     Connections {
         target: trayWindow.pendingNetworkIsFallback ? null : trayWindow.pendingNetwork

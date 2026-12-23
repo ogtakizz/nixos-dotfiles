@@ -42,6 +42,7 @@ Singleton {
             WallpaperService.pickerOpen = false;
             NotificationService.hubOpen = false;
             SystemControlService.setTrayOpen(false);
+            BatteryService.closePopup();
         }
         menuOpen = open;
         if (!open && menuMode === "centered")

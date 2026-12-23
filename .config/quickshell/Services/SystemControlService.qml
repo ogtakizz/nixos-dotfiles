@@ -14,8 +14,6 @@ Singleton {
     property string brightnessError: ""
     property string volumeError: ""
     property string networkError: ""
-    property string bluetoothError: ""
-
     readonly property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME") || "user"
     readonly property string sessionId: Quickshell.env("XDG_SESSION_ID") || ""
     readonly property string windowManager: _windowManagerName()
@@ -29,10 +27,6 @@ Singleton {
     property var _fallbackNetworkRows: []
     property var _fallbackKnownNetworks: []
     property bool fallbackWifiEnabled: true
-    property bool fallbackBluetoothPowered: false
-    property bool fallbackBluetoothScanning: false
-    property var fallbackBluetoothDevices: []
-    property string _pendingBluetoothPairAddress: ""
     property string _pendingNetworkPassword: ""
     property real _pendingBrightness: -1
     property real _pendingVolume: -1
@@ -62,6 +56,7 @@ Singleton {
         MenuService.setMenuOpen(false);
         NotificationService.setHubOpen(false);
         WallpaperService.pickerOpen = false;
+        BatteryService.closePopup();
         if (screen)
             trayScreen = screen;
         else if (Quickshell.screens.length > 0)
@@ -264,77 +259,7 @@ Singleton {
         networkActionProcess.running = true;
     }
 
-    function refreshFallbackBluetooth() {
-        if (!bluetoothShowProcess.running)
-            bluetoothShowProcess.running = true;
-        if (!bluetoothDevicesProcess.running)
-            bluetoothDevicesProcess.running = true;
-        if (!bluetoothPairedProcess.running)
-            bluetoothPairedProcess.running = true;
-    }
-
-    function setFallbackBluetoothPowered(enabled) {
-        _runBluetoothCommand(["bluetoothctl", "power", enabled ? "on" : "off"], "power");
-    }
-
-    function setFallbackBluetoothScanning(enabled) {
-        _runBluetoothCommand(["bluetoothctl", "scan", enabled ? "on" : "off"], "scan");
-    }
-
-    function connectFallbackBluetooth(address, paired) {
-        if (!address) {
-            bluetoothError = "Bluetooth device has no address";
-            return;
-        }
-        if (bluetoothActionProcess.running) {
-            bluetoothError = "A Bluetooth operation is already running";
-            return;
-        }
-        _pendingBluetoothPairAddress = paired ? "" : address;
-        _runBluetoothCommand(
-            ["bluetoothctl", paired ? "connect" : "pair", address],
-            paired ? "connect" : "pair"
-        );
-    }
-
-    function _runBluetoothCommand(command, action) {
-        if (bluetoothActionProcess.running) {
-            bluetoothError = "A Bluetooth operation is already running";
-            return;
-        }
-        _currentBluetoothAction = action;
-        bluetoothError = "";
-        bluetoothActionProcess.command = command;
-        bluetoothActionProcess.running = true;
-    }
-
-    function _parseBluetoothDevices(text, pairedText) {
-        const pairedAddresses = {};
-        const pairedLines = String(pairedText || "").split(/\r?\n/);
-        for (let i = 0; i < pairedLines.length; i++) {
-            const pairedMatch = pairedLines[i].match(/^Device\s+([0-9A-F:]+)/i);
-            if (pairedMatch)
-                pairedAddresses[pairedMatch[1].toUpperCase()] = true;
-        }
-
-        const entries = [];
-        const lines = String(text || "").split(/\r?\n/);
-        for (let i = 0; i < lines.length; i++) {
-            const match = lines[i].match(/^Device\s+([0-9A-F:]+)\s+(.+)$/i);
-            if (!match)
-                continue;
-            entries.push({
-                address: match[1],
-                name: match[2].trim(),
-                paired: !!pairedAddresses[match[1].toUpperCase()]
-            });
-        }
-        return entries;
-    }
-
     property string _currentNetworkAction: ""
-    property string _currentBluetoothAction: ""
-
     Component.onCompleted: {
         hostnameProcess.running = true;
         refreshUptime();
@@ -590,88 +515,6 @@ Singleton {
                 if (root._currentNetworkAction === "wifi")
                     networkRadioReadProcess.running = true;
             }
-        }
-    }
-
-    Process {
-        id: bluetoothShowProcess
-        command: ["bluetoothctl", "show"]
-        running: false
-        stdout: StdioCollector { id: bluetoothShowOutput }
-        stderr: StdioCollector { id: bluetoothShowErrorOutput }
-        onExited: (exitCode) => {
-            if (exitCode !== 0) {
-                root.bluetoothError = bluetoothShowErrorOutput.text.trim()
-                    || "BlueZ command fallback is unavailable";
-                return;
-            }
-            root.fallbackBluetoothPowered = /Powered:\s+yes/i.test(bluetoothShowOutput.text);
-            root.fallbackBluetoothScanning = /Discovering:\s+yes/i.test(bluetoothShowOutput.text);
-            root.bluetoothError = "";
-        }
-    }
-
-    Process {
-        id: bluetoothDevicesProcess
-        command: ["bluetoothctl", "devices"]
-        running: false
-        stdout: StdioCollector { id: bluetoothDevicesOutput }
-        stderr: StdioCollector { id: bluetoothDevicesErrorOutput }
-        onExited: (exitCode) => {
-            if (exitCode !== 0) {
-                root.bluetoothError = bluetoothDevicesErrorOutput.text.trim()
-                    || "Could not list Bluetooth devices";
-                return;
-            }
-            root.fallbackBluetoothDevices = root._parseBluetoothDevices(
-                bluetoothDevicesOutput.text,
-                bluetoothPairedOutput.text
-            );
-        }
-    }
-
-    Process {
-        id: bluetoothPairedProcess
-        command: ["bluetoothctl", "devices", "Paired"]
-        running: false
-        stdout: StdioCollector { id: bluetoothPairedOutput }
-        stderr: StdioCollector { id: bluetoothPairedErrorOutput }
-        onExited: (exitCode) => {
-            if (exitCode !== 0) {
-                root.bluetoothError = bluetoothPairedErrorOutput.text.trim()
-                    || "Could not list paired Bluetooth devices";
-                return;
-            }
-            if (!bluetoothDevicesProcess.running)
-                root.fallbackBluetoothDevices = root._parseBluetoothDevices(
-                    bluetoothDevicesOutput.text,
-                    bluetoothPairedOutput.text
-                );
-        }
-    }
-
-    Process {
-        id: bluetoothActionProcess
-        running: false
-        stdout: StdioCollector { id: bluetoothActionOutput }
-        stderr: StdioCollector { id: bluetoothActionErrorOutput }
-        onExited: (exitCode) => {
-            if (exitCode !== 0) {
-                root.bluetoothError = bluetoothActionErrorOutput.text.trim()
-                    || "Bluetooth operation failed with exit code " + exitCode;
-                console.warn("SystemControlService: fallback Bluetooth operation failed:", root.bluetoothError);
-                root._pendingBluetoothPairAddress = "";
-                return;
-            }
-
-            if (root._currentBluetoothAction === "pair" && root._pendingBluetoothPairAddress) {
-                const address = root._pendingBluetoothPairAddress;
-                root._pendingBluetoothPairAddress = "";
-                root._runBluetoothCommand(["bluetoothctl", "connect", address], "connect");
-                return;
-            }
-            root.bluetoothError = "";
-            root.refreshFallbackBluetooth();
         }
     }
 

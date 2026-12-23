@@ -9,6 +9,7 @@ Item {
 
     property bool active: false
     property string selectedCategory: "All"
+    property alias focusTarget: searchInput
 
     implicitWidth: 460
     implicitHeight: 540
@@ -17,6 +18,20 @@ Item {
         "All", "Internet", "Development", "System",
         "Utilities", "Media", "Office", "Graphics", "Games"
     ]
+
+    readonly property bool calcMode: searchInput.text.startsWith("=")
+    readonly property string calcExpression: calcMode ? searchInput.text.slice(1) : ""
+    readonly property string calcResult: calcMode ? CalculatorService.evaluate(calcExpression) : ""
+    readonly property bool calcValid: calcMode && calcResult !== null && calcResult !== ""
+    readonly property string calcDisplay: {
+        if (!calcMode)
+            return "";
+        if (calcExpression.trim() === "")
+            return "digite uma expressão";
+        if (calcValid)
+            return calcResult;
+        return "expressão inválida";
+    }
 
     function closeMenu() {
         searchInput.focus = false;
@@ -28,6 +43,20 @@ Item {
             return;
         searchInput.focus = false;
         MenuService.launchEntry(entry);
+    }
+
+    function submitCurrent() {
+        if (calcMode) {
+            if (calcValid) {
+                CalculatorService.copy(calcResult);
+                closeMenu();
+            }
+            return;
+        }
+
+        const list = filteredModel.values;
+        if (list && appList.currentIndex >= 0 && appList.currentIndex < list.length)
+            launchSelected(list[appList.currentIndex]);
     }
 
     function _categoryAliases(cat) {
@@ -145,7 +174,10 @@ Item {
             selectedCategory = "All";
             appList.currentIndex = 0;
             appList.positionViewAtBeginning();
-            searchInput.forceActiveFocus();
+            Qt.callLater(() => {
+                if (menuWindow.active)
+                    searchInput.forceActiveFocus();
+            });
         } else {
             searchInput.focus = false;
         }
@@ -234,9 +266,7 @@ Item {
                             }
 
                             onAccepted: {
-                                const list = filteredModel.values;
-                                if (list && appList.currentIndex >= 0 && appList.currentIndex < list.length)
-                                    menuWindow.launchSelected(list[appList.currentIndex]);
+                                menuWindow.submitCurrent();
                             }
 
                             Keys.onEscapePressed: (event) => {
@@ -299,6 +329,7 @@ Item {
                 orientation: ListView.Horizontal
                 spacing: 6
                 clip: true
+                visible: !menuWindow.calcMode
                 model: menuWindow.categoriesList
 
                 delegate: Rectangle {
@@ -355,10 +386,11 @@ Item {
                     spacing: 4
                     clip: true
                     currentIndex: 0
+                    visible: !menuWindow.calcMode
 
                     model: ScriptModel {
                         id: filteredModel
-                        values: menuWindow.filterAndSortEntries(
+                        values: menuWindow.calcMode ? [] : menuWindow.filterAndSortEntries(
                             DesktopEntries.applications.values,
                             searchInput.text,
                             menuWindow.selectedCategory
@@ -491,9 +523,82 @@ Item {
                     }
                 }
 
+                Rectangle {
+                    id: calcResultItem
+                    visible: menuWindow.calcMode
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 6
+                    height: 54
+                    radius: 0
+                    color: Theme.withOpacity(Theme.accentContainer, 0.9)
+                    border.color: Theme.accent
+                    border.width: 1
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
+                        spacing: 10
+
+                        Rectangle {
+                            width: 32
+                            height: 32
+                            radius: 0
+                            color: Theme.withOpacity(Theme.accent, 0.9)
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "="
+                                color: Theme.accentFg
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 16
+                                font.bold: true
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+
+                            Text {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                text: menuWindow.calcDisplay
+                                color: menuWindow.calcValid ? Theme.accentContainerFg : Theme.fgMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                text: menuWindow.calcValid ? "Enter: copiar resultado" : "Expressão"
+                                color: Theme.fgMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 10
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: menuWindow.calcValid ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: {
+                            if (menuWindow.calcValid) {
+                                CalculatorService.copy(menuWindow.calcResult);
+                                menuWindow.closeMenu();
+                            }
+                        }
+                    }
+                }
+
                 Text {
                     anchors.centerIn: parent
-                    visible: appList.count === 0
+                    visible: !menuWindow.calcMode && appList.count === 0
                     text: "No matching applications"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
@@ -507,7 +612,9 @@ Item {
                 spacing: 8
 
                 Text {
-                    text: appList.count + (appList.count === 1 ? " entry" : " entries")
+                    text: menuWindow.calcMode
+                        ? (menuWindow.calcValid ? "resultado" : "calculadora")
+                        : (appList.count + (appList.count === 1 ? " entry" : " entries"))
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -518,7 +625,7 @@ Item {
                 }
 
                 Text {
-                    text: "Enter: launch • Esc: close"
+                    text: menuWindow.calcMode ? "Enter: copiar • Esc: fechar" : "Enter: launch • Esc: close"
                     color: Theme.fgMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 10

@@ -29,13 +29,17 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(Browser))
 -- Fecha a janela em foco
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 
--- Comandos do dms
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs -p ~/mysystem/.config/quickshell ipc call menu open"))
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs -p ~/mysystem/.config/quickshell ipc call clipboard open"))
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("qs -p ~/mysystem/.config/quickshell ipc call powermenu toggle"))
-hl.bind("SUPER + Slash", hl.dsp.global("quickshell:cheatsheetToggle"), { description = "Shell: Toggle cheatsheet" })
+-- Comandos do shell
+-- hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs -p ~/mysystem/.config/quickshell ipc call menu open"))
+-- hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs -p ~/mysystem/.config/quickshell ipc call clipboard open"))
+-- hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("qs -p ~/mysystem/.config/quickshell ipc call powermenu toggle"))
+--hl.bind("SUPER + Slash", hl.dsp.global("quickshell:cheatsheetToggle"), { description = "Shell: Toggle cheatsheet" })
 
---
+-- Comandos dms 
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("dms ipc call spotlight open"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("dms ipc call clipboard open"))
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("dms ipc call powermenu open"))
+
 --ToggleJanela Flutuante
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 

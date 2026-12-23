@@ -8,6 +8,7 @@ ColumnLayout {
 
     property bool output: true
     property bool expanded: false
+    property int maxVisibleItems: 10
 
     readonly property var activeNode: output
         ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource
@@ -16,6 +17,8 @@ ColumnLayout {
     readonly property bool isActive: activeNode !== null && activeNode.audio !== null && !isMuted
     readonly property string regularIcon: output ? "󰋋" : "󰍬"
     readonly property string mutedIcon: output ? "󰟎" : "󰍭"
+    readonly property real deviceItemHeight: 28
+    readonly property real deviceItemSpacing: 2
 
     Layout.fillWidth: true
     Layout.fillHeight: false
@@ -101,69 +104,52 @@ ColumnLayout {
         }
     }
 
-    Rectangle {
-        Layout.fillWidth: true
-        Layout.fillHeight: false
-        Layout.preferredHeight: root.expanded
-            ? Math.min(140, deviceRows.implicitHeight + 6) : 0
+    ExpandableList {
         visible: root.expanded
-        clip: true
-        radius: 0
-        color: "transparent"
-        border.width: 0
+        Layout.fillWidth: true
+        maxVisibleItems: root.maxVisibleItems
+        itemHeight: root.deviceItemHeight
+        itemSpacing: root.deviceItemSpacing
+        verticalPadding: 3
 
-        Behavior on Layout.preferredHeight {
-            NumberAnimation {
-                duration: 180
-                easing.type: Easing.OutCubic
-            }
-        }
+        Repeater {
+            model: AudioDeviceService.nodes
 
-        ColumnLayout {
-            id: deviceRows
-            anchors.fill: parent
-            anchors.margins: 3
-            spacing: 2
+            delegate: Rectangle {
+                required property var modelData
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.deviceItemHeight
+                visible: AudioDeviceService.isSelectable(modelData, root.output)
+                radius: 0
+                color: modelData === root.activeNode
+                    ? Theme.withOpacity(Theme.accentContainer, 0.9)
+                    : Theme.withOpacity(Theme.bg, 0.9)
+                border.color: modelData === root.activeNode ? Theme.accent : Theme.outline
+                border.width: 1
 
-            Repeater {
-                model: AudioDeviceService.nodes
+                PwObjectTracker {
+                    objects: AudioDeviceService.isSelectable(modelData, root.output)
+                        ? [modelData] : []
+                }
 
-                delegate: Rectangle {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 28
-                    visible: AudioDeviceService.isSelectable(modelData, root.output)
-                    radius: 0
-                    color: modelData === root.activeNode
-                        ? Theme.withOpacity(Theme.accentContainer, 0.9)
-                        : Theme.withOpacity(Theme.bg, 0.9)
-                    border.color: modelData === root.activeNode ? Theme.accent : Theme.outline
-                    border.width: 1
+                Text {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    verticalAlignment: Text.AlignVCenter
+                    text: AudioDeviceService.displayName(modelData)
+                    color: Theme.fg
+                    elide: Text.ElideRight
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 9
+                }
 
-                    PwObjectTracker {
-                        objects: AudioDeviceService.isSelectable(modelData, root.output)
-                            ? [modelData] : []
-                    }
-
-                    Text {
-                        anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
-                        verticalAlignment: Text.AlignVCenter
-                        text: AudioDeviceService.displayName(modelData)
-                        color: Theme.fg
-                        elide: Text.ElideRight
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 9
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (AudioDeviceService.setDefault(modelData, root.output))
-                                root.expanded = false;
-                        }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (AudioDeviceService.setDefault(modelData, root.output))
+                            root.expanded = false;
                     }
                 }
             }

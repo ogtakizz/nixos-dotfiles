@@ -73,6 +73,7 @@ Singleton {
             MenuService.menuOpen = false;
             WallpaperService.pickerOpen = false;
             SystemControlService.setTrayOpen(false);
+            BatteryService.closePopup();
         }
         hubOpen = open;
     }

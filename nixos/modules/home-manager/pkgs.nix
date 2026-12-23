@@ -14,7 +14,7 @@
 
   home.packages = with pkgs; [
 # --- Games ---
-    inputs.nix-gaming.packages.${pkgs.stdenv.hostPlatform.system}.osu-stable
+    inputs.nix-gaming.packages.${system}.osu-stable
     hydralauncher
     pcsx2
     ryubing
@@ -35,6 +35,7 @@
     tty-clock
     btop
     github-copilot-cli
+    inputs.goanime-nix.packages.${system}.default
 # --- Media ---
     ani-cli
     vlc
@@ -45,22 +46,16 @@
     matugen
     wlr-randr
     ncdu
+    ghostty
 # --- Internet ---
     discord
     qbittorrent
     zapfast
     spotifast
+    inputs.helium.packages.${system}.default
 # --- Code ---
     vscodium
     intellij-idea
     antigravity-ide
   ];
-
-  xdg.desktopEntries.DiscordPhoenix = {
-    name = "Discord Phoenix";
-    exec = "/home/garcia/appimage/DiscordDevelopment";
-    icon = "/home/garcia/mysystem/.config/fastfetch/Spike.jpg";
-    terminal = false;
-    categories = [ "Network" ];
-  };
 }

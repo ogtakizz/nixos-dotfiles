@@ -24,6 +24,7 @@ in
     rustfmt
     rust-analyzer
     clippy
+    rustlings
 # --- Go ---
     go
     gopls

@@ -1,7 +1,19 @@
-{config, ...}:
+{config, lib, ...}:
 
 let
   inherit (config.home) homeDirectory;
+  link = config.lib.file.mkOutOfStoreSymlink;
+  dots = "${homeDirectory}/mysystem/.config";
+
+  linked = [
+    "cava"
+    "fastfetch"
+    "hypr"
+    "kitty"
+    "nvim-rust"
+    "nvim-theme"
+    "quickshell"
+  ];
 in 
 {
   xdg = {
@@ -20,6 +32,8 @@ in
       videos = "${homeDirectory}/vids";
       projects = "${homeDirectory}/docs/code";
     };
-    configFile."user-dirs.locale".text = "en_US";
+    configFile = {
+      "user-dirs.locale".text = "en_US";
+ }    // lib.genAttrs linked (name: { source = link "${dots}/${name}"; });
   };
 }

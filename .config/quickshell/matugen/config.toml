@@ -38,9 +38,14 @@ output_path ='~/.local/share/PrismLauncher/themes/matugen/theme.json'
 
 [templates.nvchad]
 input_path = '~/.config/quickshell/matugen/templates/nvchad.lua'
-output_path = '~/.config/nvim/lua/themes/matugen.lua'
+output_path = '~/.local/share/matugen-nvim/lua/themes/matugen.lua'
 post_hook = 'nvim-reload-theme'
 
 [templates.astronvim]
 input_path = '~/.config/quickshell/matugen/templates/nvim-base16.lua'
 output_path = '~/.cache/matugen/nvim-base16.lua'
+
+[templates.ghostty]
+input_path = '~/.config/quickshell/matugen/templates/ghostty'
+output_path = '~/.config/ghostty/themes/Matugen'
+post_hook = 'pkill -SIGUSR2 ghostty'

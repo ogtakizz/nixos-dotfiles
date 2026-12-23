@@ -7,7 +7,7 @@
     extraSpecialArgs = {inherit inputs; };
     useGlobalPkgs = true;
     useUserPackages = true;
-    backupFileExtension = "bak";
+    backupFileExtension = "backup";
   users = {
     garcia = ../../home.nix;
    };

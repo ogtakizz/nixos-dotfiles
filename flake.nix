@@ -6,7 +6,7 @@
       url = "github:nixos/nixpkgs/nixos-unstable";
     };
     nixpkgs-stable = {
-      url = "github:nixos/nixpkgs/nixos-26.05";
+      url = "github:nixos/nixpkgs/nixos-26.11";
     };
     nix-gaming = {
       url = "github:fufexan/nix-gaming";
@@ -29,11 +29,7 @@
       inputs.nixpkgs.follows = "nixpkgs";    
     };
     dms = {
-      url = "github:AvengeMedia/DankMaterialShell/stable";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    aerothemeplasma-nix = {
-      url = "github:nyakase/aerothemeplasma-nix";
+      url = "github:duxlabs-dev/dux-shell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-flatpak = {
@@ -50,36 +46,35 @@
         home-manager.follows = "home-manager";
       };
     };
-    zapfast = {
-      url = "github:crmne/zapfast";
-      inputs.nixpkgs.follows = "nixpkgs"; 
+    helium = {
+      url = "github:schembriaiden/helium-browser-nix-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    goanime-nix = {
+      url = "github:ogtakizz/goanime-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-    outputs = { self, nixpkgs, home-manager, dms, nix-flatpak, nixpkgs-stable, aerothemeplasma-nix, quickshell, zen-browser, zapfast, ... }@inputs:
+    outputs = { self, nixpkgs, home-manager, dms, nix-flatpak, nixpkgs-stable, quickshell, zen-browser, helium, goanime-nix, ... }@inputs:
     let
       system = "x86_64-linux";
       lib = nixpkgs.lib;
-      extraSpecialArgs = { inherit system inputs; };  
-      specialArgs = { inherit system inputs; };   
       pkgsStable = import nixpkgs-stable {
         inherit system inputs;
         config.allowUnfree = true;  
       };
-      pkgs = import nixpkgs;
+      specialArgs = { inherit system inputs pkgsStable; };
     in 
     {
       nixosConfigurations = {
         myNixos = lib.nixosSystem {
-          specialArgs = {
-            inherit system inputs;
-            inherit pkgsStable;
-          };
+          inherit specialArgs;
       modules = [
           ./nixos/configuration.nix
           home-manager.nixosModules.home-manager {
             home-manager = {
-              extraSpecialArgs = { inherit system inputs; };
+              extraSpecialArgs = specialArgs;
               useGlobalPkgs = true;
               useUserPackages = true;
             };

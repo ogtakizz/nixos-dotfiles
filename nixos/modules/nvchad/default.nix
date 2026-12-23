@@ -7,6 +7,7 @@
 
   programs.nvchad = {
     enable = true;
+    backup = false;
     chadrcConfig = ''
       ---@type ChadrcConfig
       local M = {}
@@ -33,6 +34,8 @@
           reload_matugen()
         end))
       end
+
+      vim.opt.rtp:append(vim.fn.expand("~/.local/share/matugen-nvim"))
     '';
 
     extraPackages = with pkgs; [
@@ -47,6 +50,5 @@
       ]))
     ];
     hm-activation = true;
-    backup = true;
   };
 }

@@ -34,6 +34,27 @@
     };
   };
 
+  services.upower.enable = true;
+
+  services.power-profiles-daemon.enable = false;
+  services.tlp.enable = false;
+  services.tuned = {
+    enable = true;
+    ppdSupport = true;
+    settings.daemon = true;
+    ppdSettings = {
+      main = {
+        default = "balanced";
+        battery_detection = true;
+      };
+      profiles = {
+        power-saver = "powersave";
+        balanced = "balanced";
+        performance = "throughput-performance";
+      };
+    };
+  };
+
   services.gvfs.enable = true;
 
   services.udisks2.enable = true;

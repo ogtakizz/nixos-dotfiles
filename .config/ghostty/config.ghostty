@@ -1,0 +1,8 @@
+theme = "Matugen"
+
+background-opacity = 0.8
+background-blur = true
+
+gtk-single-instance = true
+
+confirm-close-surface = false
